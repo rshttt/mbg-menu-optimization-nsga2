@@ -14,7 +14,7 @@
 
 Repositori ini berisi implementasi *from scratch* algoritma **Constrained NSGA-II** dengan *Constrained-Domination Principle* (CDP) (Deb et al., 2002) untuk mengoptimalkan siklus menu **10 hari sekolah** (2 pekan kalender) program **Makan Bergizi Gratis (MBG)**.
 
-Permasalahan dirumuskan sebagai optimasi kombinatorik tiga objektif berkendala pada ruang keputusan diskrit sebesar $(8 \times 10 \times 8 \times 8 \times 8)^{10} = 40.960^{10} \approx 1{,}33 \times 10^{46}$ kemungkinan jadwal. Berdasarkan enumerasi seluruh `40.960` kombinasi harian, hanya **1.223 kombinasi (`2,99%`)** yang memenuhi keempat kendala keras sekaligus pada evaluasi ketat *float64* (`1.224` secara aritmetika eksak). Kinerja NSGA-II dibandingkan secara adil (*budget-matched*) terhadap **Monte Carlo Random Search** melalui **30 *run* independen** dengan jatah **20.100 evaluasi per *run***.
+Permasalahan dirumuskan sebagai optimasi kombinatorik tiga objektif berkendala pada ruang keputusan diskrit sebesar (8 × 10 × 8 × 8 × 8)<sup>10</sup> = 40.960<sup>10</sup> ≈ 1,33 × 10<sup>46</sup> kemungkinan jadwal. Berdasarkan enumerasi seluruh `40.960` kombinasi harian, hanya **1.223 kombinasi (`2,99%`)** yang memenuhi keempat kendala keras sekaligus pada evaluasi ketat *float64* (`1.224` secara aritmetika eksak). Kinerja NSGA-II dibandingkan secara adil (*budget-matched*) terhadap **Monte Carlo Random Search** melalui **30 *run* independen** dengan jatah **20.100 evaluasi per *run***.
 
 ---
 
@@ -53,26 +53,26 @@ Saat notebook dijalankan penuh, seluruh keluaran eksperimen disimpan otomatis ke
 
 ### Representasi Kromosom & Audit Dataset
 
-Satu jadwal 10 hari dikodekan sebagai matriks integer $X \in \mathbb{Z}^{10 \times 5}$ yang memilih satu hidangan per slot setiap hari dari lima kategori katalog: **Karbohidrat** (`8`), **Lauk Hewani** (`10`), **Lauk Nabati** (`8`), **Sayur** (`8`), dan **Buah/Susu** (`8`) — total **42 hidangan**.
+Satu jadwal 10 hari dikodekan sebagai matriks integer <i>X</i> ∈ ℤ<sup>10×5</sup> yang memilih satu hidangan per slot setiap hari dari lima kategori katalog: **Karbohidrat** (`8`), **Lauk Hewani** (`10`), **Lauk Nabati** (`8`), **Sayur** (`8`), dan **Buah/Susu** (`8`) — total **42 hidangan**.
 
 Hasil audit kualitas data (`data_audit_report.json`):
 - Duplikasi kode & nama semantik: `0`
-- Selisih maksimum konservasi protein ($P_{\text{hewani}} + P_{\text{nabati}} - P_{\text{total}}$): `0,0 g`
+- Selisih maksimum konservasi protein (<i>P</i><sub>hewani</sub> + <i>P</i><sub>nabati</sub> − <i>P</i><sub>total</sub>): `0,0 g`
 - Selisih energi Atwater: maksimum `9,3 kkal`, rerata `2,29 kkal` (seluruhnya dalam toleransi relatif `±10%`)
 - Pencilan IQR ditandai & tetap dipertahankan: `9` item (`K05`, `K08`, `H04`, `H09`, `N08`, `S01`, `B03`, `B05`, `B08`)
 
 ### Tiga Fungsi Objektif (Minimasi Simultan)
 
-1. **$f_1(X)$ — Biaya per gram protein efektif (Rp/g $P_{\text{eff}}$):** Meminimalkan rata-rata harian rasio HPP bahan baku terhadap protein efektif terserap ($P_{\text{eff},d} = P_{\text{total},d} \cdot \min(1{,}0,\; \text{DIAAS}_{\text{3AA},d})$).
-2. **$f_2(X)$ — Negasi skor mutu gizi harian (maks. 100 poin/hari → ideal `−100`):** Menggabungkan $S_{\text{prot\_eff},d}$ (`35` poin; $\text{DIAAS}_{\text{3AA}}$ dipotong pada `1,00` sesuai aturan *mixed meal* FAO 2013), $S_{\text{mTORC1\_design},d}$ (`30` poin; parameter desain `SID_Leu` `1.350 mg` dan rasio hewani `60%`), $S_{\text{cal},d}$ (`15` poin; koridor `550–650 kkal`), dan $S_{\text{micro},d}$ (`20` poin; Fe `≥ 3,5 mg` dan Ca `≥ 200 mg`).
-3. **$f_3(X)$ — Negasi keragaman menu & penalti pengulangan siklik:** Memberi penghargaan pada jumlah resep unik per kategori ($w = [1{,}5;\; 4{,}5;\; 2{,}0;\; 2{,}5;\; 2{,}0]$) dan mengenakan penalti pengulangan yang meluruh eksponensial pada kalender siklik 14 hari (*wrap-around*, $\alpha = [8;\; 24;\; 8;\; 12;\; 8]$, $\beta = [0{,}8;\; 0{,}45;\; 1{,}0;\; 0{,}6;\; 0{,}8]$).
+1. **<i>f</i><sub>1</sub>(<i>X</i>) — Biaya per gram protein efektif (Rp/g <i>P</i><sub>eff</sub>):** Meminimalkan rata-rata harian rasio HPP bahan baku terhadap protein efektif terserap (<i>P</i><sub>eff,<i>d</i></sub> = <i>P</i><sub>total,<i>d</i></sub> · min(1,0, DIAAS<sub>3AA,<i>d</i></sub>)).
+2. **<i>f</i><sub>2</sub>(<i>X</i>) — Negasi skor mutu gizi harian (maks. 100 poin/hari → ideal `−100`):** Menggabungkan <i>S</i><sub>prot&#95;eff,<i>d</i></sub> (`35` poin; DIAAS<sub>3AA</sub> dipotong pada `1,00` sesuai aturan *mixed meal* FAO 2013), <i>S</i><sub>mTORC1&#95;design,<i>d</i></sub> (`30` poin; parameter desain `SID_Leu` `1.350 mg` dan rasio hewani `60%`), <i>S</i><sub>cal,<i>d</i></sub> (`15` poin; koridor `550–650 kkal`), dan <i>S</i><sub>micro,<i>d</i></sub> (`20` poin; Fe `≥ 3,5 mg` dan Ca `≥ 200 mg`).
+3. **<i>f</i><sub>3</sub>(<i>X</i>) — Negasi keragaman menu & penalti pengulangan siklik:** Memberi penghargaan pada jumlah resep unik per kategori (<i>w</i> = [1,5; 4,5; 2,0; 2,5; 2,0]) dan mengenakan penalti pengulangan yang meluruh eksponensial pada kalender siklik 14 hari (*wrap-around*, α = [8; 24; 8; 12; 8], β = [0,8; 0,45; 1,0; 0,6; 0,8]).
 
-### Empat Kendala Keras Harian (CDP via $CV(X)$ Ternormalisasi)
+### Empat Kendala Keras Harian (CDP via <i>CV</i>(<i>X</i>) Ternormalisasi)
 
-- Pagu HPP bahan makanan murni: $\le \text{Rp }10.000\text{/porsi/hari}$
-- Rasio protein hewani: $\ge 60\%$
-- Zat besi (Fe): $\ge 3{,}5\text{ mg/porsi/hari}$ *(tidak mengikat pada katalog ini; nilai minimum kombinasi `4,1 mg`)*
-- Kalsium (Ca): $\ge 200\text{ mg/porsi/hari}$
+- Pagu HPP bahan makanan murni: ≤ Rp 10.000/porsi/hari
+- Rasio protein hewani: ≥ 60%
+- Zat besi (Fe): ≥ 3,5 mg/porsi/hari *(tidak mengikat pada katalog ini; nilai minimum kombinasi `4,1 mg`)*
+- Kalsium (Ca): ≥ 200 mg/porsi/hari
 
 ### Parameter Utama `CONFIG`
 
@@ -83,9 +83,9 @@ Hasil audit kualitas data (`data_audit_report.json`):
 | `pm` (*slot random reset mutation*) | `0,20` | Peluang per baris hari (`0,04` efektif per sel) |
 | `n_runs` / `base_seed` | `30` / `42` | Seed `42–71` (NSGA-II) dan `1042–1071` (Monte Carlo) |
 | `sensitivity_n_runs` | `5` | Uji sensitivitas Leusin `{1.800, 2.200, 2.600} mg` & ablasi |
-| `hv_ref_point_norm` | `[1.1, 1.1, 1.1]` | Margin `+0,1` pada ruang ternormalisasi $[0, 1]^3$ (vol. maks `1,331`) |
+| `hv_ref_point_norm` | `[1.1, 1.1, 1.1]` | Margin `+0,1` pada ruang ternormalisasi [0, 1]<sup>3</sup> (vol. maks `1,331`) |
 | Titik utopia pemilihan kompromi | `(0, 0, 0)` | Jarak Euclidean minimum tanpa *offset* |
-| `alpha_stat` | `0,05` | Mann–Whitney U dua sisi + koreksi Holm + Vargha–Delaney $\hat{A}_{12}$ |
+| `alpha_stat` | `0,05` | Mann–Whitney U dua sisi + koreksi Holm + Vargha–Delaney Â<sub>12</sub> |
 | `diaas_mode` | `"diaas_3aa"` | Pola referensi FAO usia > 3 tahun: Lys `48`, Leu `61`, SAA `23 mg/g` |
 
 ---
@@ -100,9 +100,9 @@ Hasil audit kualitas data (`data_audit_report.json`):
 | `#04` | Verifikasi & Validasi Konfigurasi | Validasi skema, batas nilai, dan enumerasi ruang layak harian |
 | `#05` | Preprocessing, Audit & Feature Enrichment | Audit integritas, Atwater, IQR, dan pengayaan profil asam amino |
 | `#06` | Encoding Slot & Vectorized Lookup Tensor | Kompilasi tabel *lookup* NumPy dan dekoder jadwal kalender 14 hari |
-| `#07` | Formulasi 3 Objektif & Constraint Violation | Evaluasi $f_1, f_2, f_3$, $CV(X)$, dan *unit test* evaluasi |
+| `#07` | Formulasi 3 Objektif & Constraint Violation | Evaluasi <i>f</i><sub>1</sub>, <i>f</i><sub>2</sub>, <i>f</i><sub>3</sub>, <i>CV</i>(<i>X</i>), dan *unit test* evaluasi |
 | `#08` | Inti Algoritma Constrained NSGA-II | CDP, *fast non-dominated sorting*, *crowding distance*, operator genetik |
-| `#09` | Metrik Multi-Objektif & Uji Statistik | HV 3D, Spacing, GD, IGD, *Set Coverage*, Mann–Whitney U, Holm, $\hat{A}_{12}$ |
+| `#09` | Metrik Multi-Objektif & Uji Statistik | HV 3D, Spacing, GD, IGD, *Set Coverage*, Mann–Whitney U, Holm, Â<sub>12</sub> |
 | `#10` | Eksperimen Multi-Seed vs Monte Carlo | 30 *run* NSGA-II & 30 *run* *budget-matched* Monte Carlo |
 | `#11` | Rekapitulasi Statistik & Sensitivitas | Tabel perbandingan IEEE, sensitivitas Leusin, dan ablasi `scalar_surrogate` |
 | `#12` | Ekstraksi Compromise & Solusi Ekstrem | Filter `CV == 0`, *tie-breaker* `utopia_dist`, dan simulasi fiskal SPPG |
@@ -117,17 +117,17 @@ Dieksekusi di **Google Colab** (`2026-12-10`, Python `3.13.18`, NumPy `2.4.6`, P
 
 ### 1. Perbandingan NSGA-II vs Budget-Matched Monte Carlo (30 *run*)
 
-| Metrik | Constrained NSGA-II (rerata ± SD) | Monte Carlo (rerata ± SD) | $p_{\text{Holm}}$ | $\hat{A}_{12}$ |
+| Metrik | Constrained NSGA-II (rerata ± SD) | Monte Carlo (rerata ± SD) | <i>p</i><sub>Holm</sub> | Â<sub>12</sub> |
 | :--- | :---: | :---: | :---: | :---: |
 | **Hypervolume (HV)** | `0,9841 ± 0,0474` | `0,0000 ± 0,0000` | `2,42 × 10⁻¹²` | `1,00` (*Large*) |
 | **Spacing (SP)** | `0,0270 ± 0,0076` | t.d. | — | — |
 | **IGD** | `0,0849 ± 0,0218` | t.d. | — | — |
 | **GD** | `0,0057 ± 0,0022` | t.d. | — | — |
-| **Set Coverage ($C$)** | `1,0000 ± 0,0000` | `0,0000 ± 0,0000` | — | — |
+| **Set Coverage (<i>C</i>)** | `1,0000 ± 0,0000` | `0,0000 ± 0,0000` | — | — |
 | **Feasibility Rate (%)** | `100,00 ± 0,00` | `0,00 ± 0,00` | — | — |
 | **Min CV** | `0,0000 ± 0,0000` | `0,9050 ± 0,0936` | `2,42 × 10⁻¹²` | `0,00` (*Large*) |
 
-> **Catatan statistik:** Uji Mann–Whitney U dua sisi dengan koreksi Holm ($m = 2$) dilaporkan khusus untuk **HV** dan **Min CV**. *Set Coverage* ($C(\text{NSGA2},\text{MC})$ vs $C(\text{MC},\text{NSGA2})$) dan *Feasibility Rate* (penyebut berbeda: `100` individu populasi akhir NSGA-II vs `20.100` evaluasi penuh Monte Carlo) dilaporkan secara deskriptif. `t.d.` = tidak terdefinisi karena Monte Carlo menghasilkan `0` solusi layak.
+> **Catatan statistik:** Uji Mann–Whitney U dua sisi dengan koreksi Holm (<i>m</i> = 2) dilaporkan khusus untuk **HV** dan **Min CV**. *Set Coverage* (<i>C</i>(NSGA2, MC) vs <i>C</i>(MC, NSGA2)) dan *Feasibility Rate* (penyebut berbeda: `100` individu populasi akhir NSGA-II vs `20.100` evaluasi penuh Monte Carlo) dilaporkan secara deskriptif. `t.d.` = tidak terdefinisi karena Monte Carlo menghasilkan `0` solusi layak.
 
 ### 2. Ringkasan Konvergensi
 
@@ -135,25 +135,25 @@ Dieksekusi di **Google Colab** (`2026-12-10`, Python `3.13.18`, NumPy `2.4.6`, P
 - **Generasi 18:** Solusi layak pertama muncul (`0,07%`), `Min CV = 0,0563`, `HV = 0,0077`
 - **Generasi 41:** Seluruh populasi di ke-30 *run* layak penuh (**`100,00%`**), `HV = 0,5080`, `best f1 = 282,49 Rp/g`
 - **Generasi 100:** `HV = 0,8615 ± 0,0588`, `best f1 = 260,92 Rp/g`
-- **Generasi 200:** `HV = 0,9841 ± 0,0474`, `best f1 = 252,44 Rp/g` — membentuk *pseudo-True Pareto Front* $P^*$ berukuran **`189` solusi layak unik**
+- **Generasi 200:** `HV = 0,9841 ± 0,0474`, `best f1 = 252,44 Rp/g` — membentuk *pseudo-True Pareto Front* <i>P</i><sup>*</sup> berukuran **`189` solusi layak unik**
 
 ### 3. Solusi Kompromi, Solusi Ekstrem & Dampak Fiskal SPPG
 
-| Solusi | $f_1$ (Rp/g $P_{\text{eff}}$) | $f_2$ | $f_3$ | Jarak Utopia | HPP (Rp) | $P_{\text{eff}}$ (g) | $\text{DIAAS}_{\text{3AA}}$\* | Hewani min. (%) |
+| Solusi | <i>f</i><sub>1</sub> (Rp/g <i>P</i><sub>eff</sub>) | <i>f</i><sub>2</sub> | <i>f</i><sub>3</sub> | Jarak Utopia | HPP (Rp) | <i>P</i><sub>eff</sub> (g) | DIAAS<sub>3AA</sub><sup>*</sup> | Hewani min. (%) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Kompromi** | `262,58` | `−100,00` | `98,53` | **`0,4025`** | `8.620` | `32,79` | `1,2203` | `60,12` |
-| Ekstrem biaya ($\min f_1$) | `242,20` | `−100,00` | `485,27` | `1,0000` | `8.090` | `33,32` | `1,2487` | `60,51` |
-| Ekstrem gizi ($\min f_2$)\*\* | `262,58` | `−100,00` | `98,53` | `0,4025` | `8.620` | `32,79` | `1,2203` | `60,12` |
-| Ekstrem keragaman ($\min f_3$) | `306,75` | `−99,16` | `−44,66` | `1,0691` | `9.620` | `31,53` | `1,2068` | `60,06` |
+| Ekstrem biaya (min <i>f</i><sub>1</sub>) | `242,20` | `−100,00` | `485,27` | `1,0000` | `8.090` | `33,32` | `1,2487` | `60,51` |
+| Ekstrem gizi (min <i>f</i><sub>2</sub>)<sup>**</sup> | `262,58` | `−100,00` | `98,53` | `0,4025` | `8.620` | `32,79` | `1,2203` | `60,12` |
+| Ekstrem keragaman (min <i>f</i><sub>3</sub>) | `306,75` | `−99,16` | `−44,66` | `1,0691` | `9.620` | `31,53` | `1,2068` | `60,06` |
 
-*\*Nilai $\text{DIAAS}_{\text{3AA}}$ campuran di atas `1,00` ditampilkan sebagai indikator diagnostik tak terpotong; pada perhitungan $P_{\text{eff}}$ dan bonus skor $f_2$, nilai tetap dipotong pada `1,00` sesuai aturan FAO (2013).*
-*\*\*Ketika beberapa solusi berbagi nilai $f_2 = -100{,}00$, pemilihan ekstrem gizi memakai jarak utopia terkecil sebagai *tie-breaker* deterministik.*
+<sup>*</sup><em>Nilai DIAAS<sub>3AA</sub> campuran di atas <code>1,00</code> ditampilkan sebagai indikator diagnostik tak terpotong; pada perhitungan <i>P</i><sub>eff</sub> dan bonus skor <i>f</i><sub>2</sub>, nilai tetap dipotong pada <code>1,00</code> sesuai aturan FAO (2013).</em>
+<br><sup>**</sup><em>Ketika beberapa solusi berbagi nilai <i>f</i><sub>2</sub> = −100,00, pemilihan ekstrem gizi memakai jarak utopia terkecil sebagai tie-breaker deterministik.</em>
 
 - **Simulasi Fiskal SPPG (3.000 porsi/hari):** Dengan operasional & sewa `Rp 5.000`/porsi, total biaya rata-rata solusi kompromi adalah **`Rp 13.620`/porsi** terhadap pagu total **`Rp 15.000`/porsi** (selisih `Rp 1.380`/porsi atau `13,8%` dari pagu bahan `Rp 10.000`), menyisakan ruang anggaran bahan sebesar **`Rp 41.400.000` per siklus 10 hari** dari pagu total `Rp 450.000.000` (berdasarkan harga statis per 28 November 2026).
 
 ### 4. Jadwal Menu 10 Hari Solusi Kompromi
 
-| Hari | Kode (`K-H-N-S-B`) | Menu (Karbohidrat / Hewani / Nabati / Sayur / Buah-Susu) | HPP (Rp) | Energi (kkal) | $P_{\text{eff}}$ (g) | DIAAS\* | Leu (mg) | Hewani (%) | Fe (mg) | Ca (mg) |
+| Hari | Kode (`K-H-N-S-B`) | Menu (Karbohidrat / Hewani / Nabati / Sayur / Buah-Susu) | HPP (Rp) | Energi (kkal) | <i>P</i><sub>eff</sub> (g) | DIAAS<sup>*</sup> | Leu (mg) | Hewani (%) | Fe (mg) | Ca (mg) |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | H1 (Sen) | `K08-H08-N04-S08-B03` | Nasi Liwet Teri Daun Jeruk / Ikan Tongkol Suwir Balado / Tahu Goreng Kunyit Gurih / Tumis Labu Siam Tempe / Pepaya Potong Manis | `8.600` | `583` | `33,0` | `1,209` | `2.433,7` | `60,61` | `6,4` | `231` |
 | H2 (Sel) | `K06-H10-N06-S05-B05` | Bihun Jagung Goreng / Nuget Ayam Sayur *Homemade* / Tempe Bakar Bumbu Rujak / Sayur Asem Segar Labu Jagung / Susu UHT Putih MBG 125ml | `9.800` | `619` | `32,6` | `1,225` | `2.435,4` | `61,35` | `5,1` | `290` |
@@ -169,7 +169,7 @@ Dieksekusi di **Google Colab** (`2026-12-10`, Python `3.13.18`, NumPy `2.4.6`, P
 
 ### 5. Uji Sensitivitas Ambang Leusin & Ablasi DIAAS (5 *run*/skenario)
 
-| Skenario | Mode DIAAS | Ambang Leu (mg) | HV | HPP (Rp) | $P_{\text{eff}}$ (g) | DIAAS | Leu (mg) | $f_1$ (Rp/g) | $f_3$ |
+| Skenario | Mode DIAAS | Ambang Leu (mg) | HV | HPP (Rp) | <i>P</i><sub>eff</sub> (g) | DIAAS | Leu (mg) | <i>f</i><sub>1</sub> (Rp/g) | <i>f</i><sub>3</sub> |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | `Leu=1800mg (diaas_3aa)` | `diaas_3aa` | `1.800` | `0,9521` | `8.922,8` | `32,35` | `1,2183` | `2.408,8` | `277,09` | `88,40` |
 | `Leu=2200mg (diaas_3aa)` | `diaas_3aa` | `2.200` | `0,9411` | `8.993,2` | `32,50` | `1,2180` | `2.418,7` | `277,72` | `78,66` |
@@ -196,14 +196,14 @@ pip install numpy pandas scipy matplotlib seaborn openpyxl jupyter
 jupyter notebook nsga2_mbg_menu_optimization.ipynb
 ```
 
-> Untuk detail kolom, sumber TKPI/Bapanas/SISKAPERBAPO, dan asumsi estimasi profil asam amino setiap hidangan, lihat [dataset/PANDUAN_DATASET_MBG.md](dataset/PANDUAN_DATASET_MBG.md).
+> Untuk detail kolom, sumber TKPI/Bapanas/SISKAPERBAPO, dan asumsi estimasi profil asam amino setiap hidangan, lihat [`dataset/PANDUAN_DATASET_MBG.md`](dataset/PANDUAN_DATASET_MBG.md).
 
 ---
 
 ## Keterbatasan Utama
 
 - **Ruang layak sempit (`2,99%`):** Konsentrasi kelayakan pada sedikit hidangan memicu pengulangan dalam siklus solusi kompromi (`K08`, `H09`, `B03`, dan `B05` masing-masing muncul 5 kali; `B08` tidak pernah layak).
-- **Saturasi objektif gizi ($f_2$):** Batas atas `100` poin membuat $f_2$ jenuh di `−100,00` pada mayoritas *Pareto front* sehingga lebih berperan sebagai penyaring mutu dibandingkan pembeda antarsolusi.
-- **Cakupan asam amino parsial:** $\text{DIAAS}_{\text{3AA}}$ hanya mengevaluasi lisin, leusin, dan SAA (belum mencakup histidin, valin, treonin, dan triptofan); profil `H09` (hati ayam) didekati dengan daging otot.
+- **Saturasi objektif gizi (<i>f</i><sub>2</sub>):** Batas atas `100` poin membuat <i>f</i><sub>2</sub> jenuh di `−100,00` pada mayoritas *Pareto front* sehingga lebih berperan sebagai penyaring mutu dibandingkan pembeda antarsolusi.
+- **Cakupan asam amino parsial:** DIAAS<sub>3AA</sub> hanya mengevaluasi lisin, leusin, dan SAA (belum mencakup histidin, valin, treonin, dan triptofan); profil `H09` (hati ayam) didekati dengan daging otot.
 - **Data harga statis & validasi lapangan:** Harga bahan merupakan potret statis per 28 November 2026 tanpa fluktuasi musiman/susut distribusi, dan jadwal belum diuji daya terima siswa maupun ahli gizi.
 - **Pembanding tunggal:** Evaluasi eksperimen saat ini baru dibandingkan terhadap *random search*; perbandingan dengan MOEA lain (mis. NSGA-III, SPEA2) dan menu aktual SPPG menjadi pekerjaan lanjutan.
